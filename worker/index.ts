@@ -3,7 +3,6 @@ import { retrieve, type Hit, type Mode, type RetrieveEnv } from "./retrieve";
 
 type Env = RetrieveEnv & {
   ASSETS: Fetcher;
-  LIMITER: RateLimit;
   DAILY_QUESTIONS: string;
   /** Set only by the local eval run: skips limits and allows choosing the model or search mode. */
   EVAL?: string;
@@ -31,23 +30,35 @@ function parseBody(b: unknown): { question: string; history: Turn[]; model?: str
   return { question: question.trim(), history: turns, model: model as string, mode: mode as Mode };
 }
 
-async function overDailyLimit(env: Env): Promise<boolean> {
-  const day = new Date().toISOString().slice(0, 10);
-  const row = await env.DB.prepare(
-    "INSERT INTO usage (day, questions) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET questions = questions + 1 RETURNING questions",
-  )
-    .bind(day)
-    .first<{ questions: number }>();
-  return (row?.questions ?? 0) > Number(env.DAILY_QUESTIONS);
+const PER_MINUTE = 8; // per visitor
+const PER_DAY = 30; // per visitor
+
+/** Counts this question and returns a message if a limit is reached. IPs are only kept as a daily hash. */
+async function limitReached(env: Env, ip: string): Promise<string | null> {
+  const now = new Date().toISOString();
+  const day = now.slice(0, 10);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day}|${ip}`));
+  const visitor = [...new Uint8Array(digest).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const count = (key: string) =>
+    env.DB.prepare("INSERT INTO usage (day, key, questions) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET questions = questions + 1 RETURNING questions").bind(day, key);
+
+  const [, minute, mine] = await env.DB.batch<{ questions: number }>([
+    env.DB.prepare("DELETE FROM usage WHERE day < ?").bind(day),
+    count(`${visitor}|${now.slice(11, 16)}`),
+    count(visitor),
+  ]);
+  if (minute.results[0].questions > PER_MINUTE) return "Too many questions in a minute. Please wait a moment.";
+  if (mine.results[0].questions > PER_DAY) return "You have reached today's limit for this free demo. It resets at 00:00 UTC.";
+  const all = await count("all").first<{ questions: number }>(); // blocked questions do not use up the shared allowance
+  return (all?.questions ?? 0) > Number(env.DAILY_QUESTIONS) ? "This free demo has reached its daily limit. It resets at 00:00 UTC." : null;
 }
 
 async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body = parseBody(await req.json().catch(() => null));
   if (typeof body === "string") return error(400, body);
   if (!env.EVAL) {
-    const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
-    if (!(await env.LIMITER.limit({ key: ip })).success) return error(429, "Too many questions in a minute. Please wait a moment.");
-    if (await overDailyLimit(env)) return error(429, "This free demo has reached its daily limit. It resets at 00:00 UTC.");
+    const stop = await limitReached(env, req.headers.get("cf-connecting-ip") ?? "unknown");
+    if (stop) return error(429, stop);
   }
   const model = (env.EVAL && body.model) || MODEL;
 

@@ -45,6 +45,7 @@ Full outputs are in `eval/`.
 ## Limits
 
 - The test set is small. Facts are checked by matching key phrases, so a wrong detail elsewhere in an answer can be missed.
+- The model does not answer identically every time. A borderline question can be answered once and refused the next time, and each test question is run only once.
 - Retrieval is scored by page, which is more lenient than scoring by passage.
 - Figures in the PDFs are not read, and text from wide tables can come out in the wrong order.
 - The documents are fixed. Visitors cannot upload their own.

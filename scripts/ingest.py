@@ -164,7 +164,7 @@ def main():
            "CREATE TABLE docs (id TEXT PRIMARY KEY, title TEXT, short TEXT, url TEXT);",
            "CREATE TABLE chunks (id TEXT PRIMARY KEY, doc TEXT, section TEXT, control TEXT, page_start INT, page_end INT, text TEXT);",
            "CREATE VIRTUAL TABLE chunks_fts USING fts5(id UNINDEXED, heading, text, tokenize='porter unicode61');",
-           "CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, questions INT NOT NULL);"]
+           "CREATE TABLE IF NOT EXISTS usage (day TEXT, key TEXT, questions INT NOT NULL, PRIMARY KEY (day, key));"]
     for d in DOCS:
         sql.append(f"INSERT INTO docs VALUES ({q(d['id'])},{q(d['title'])},{q(d['short'])},{q(d['url'])});")
     for c in chunks:

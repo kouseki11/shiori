@@ -32,7 +32,7 @@ export function buildMessages(question: string, hits: Hit[], docs: Record<string
 /** Turn a follow-up ("what about the second one?") into a question that can be searched on its own. */
 export async function standalone(ai: Ai, model: string, history: Turn[], question: string): Promise<string> {
   const convo = history.map((t) => `${t.role}: ${t.content}`).join("\n");
-  const out = await ai.run(model as never, {
+  const call = () => ai.run(model as never, {
     messages: [
       {
         role: "system",
@@ -48,6 +48,13 @@ Reply with one short question and nothing else.`,
     max_tokens: 400,
     temperature: 0,
   } as never);
+  // This short call sometimes hangs for 20 s, so a second one starts after 4 s and the faster one wins.
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const backup = new Promise((resolve, reject) => {
+    timer = setTimeout(() => call().then(resolve, reject), 4000);
+  });
+  const out = await Promise.any([call(), backup]);
+  clearTimeout(timer);
   const text = textOf(out).trim().replace(/^["']|["']$/g, "");
   return text && text.length < 400 ? text : question;
 }
