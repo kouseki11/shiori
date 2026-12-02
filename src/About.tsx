@@ -71,7 +71,7 @@ export default function About({ repo }: { repo: string }) {
         </dl>
         <p className="mt-6">
           Built with TypeScript, React and Cloudflare Workers, Vectorize, D1 and Workers AI.{" "}
-          <a href={repo} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">See the code on GitHub</a>.
+          <a href={repo} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">See my GitHub profile</a>.
         </p>
         <p className="mt-2 text-muted">Built by Muhamad Fadhil Daksana. This is an independent project and is not endorsed by NIST. Check the original documents before relying on an answer.</p>
       </section>

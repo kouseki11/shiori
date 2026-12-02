@@ -9,7 +9,7 @@ const SUGGESTIONS = [
   "How much carbon can training one large transformer model emit?",
   "What are the maximum fines under the EU AI Act?",
 ];
-const REPO = "https://github.com/kouseki11/shiori";
+const REPO = "https://github.com/kouseki11";
 type Page = "chat" | "about";
 
 export default function App() {
