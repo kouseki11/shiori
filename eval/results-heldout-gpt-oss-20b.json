@@ -1,0 +1,217 @@
+{
+ "date": "2026-12-02",
+ "model": "@cf/openai/gpt-oss-20b",
+ "retrieval": {
+  "keyword": {
+   "hit_at_6": 7,
+   "hit_at_1": 6,
+   "total": 8
+  },
+  "vector": {
+   "hit_at_6": 8,
+   "hit_at_1": 6,
+   "total": 8
+  },
+  "hybrid": {
+   "hit_at_6": 8,
+   "hit_at_1": 7,
+   "total": 8
+  },
+  "rerank": {
+   "hit_at_6": 8,
+   "hit_at_1": 8,
+   "total": 8
+  }
+ },
+ "answers": {
+  "answerable": {
+   "pass": 7,
+   "total": 8
+  },
+  "followup": {
+   "pass": 0,
+   "total": 0
+  },
+  "unanswerable": {
+   "pass": 4,
+   "total": 4
+  }
+ },
+ "median_ms": 3414,
+ "rows": [
+  {
+   "kind": "answerable",
+   "question": "Is use of the AI RMF mandatory?",
+   "found": true,
+   "answer": "No. The AI RMF is described as a voluntary framework, not a regulatory requirement.  \n- The framework’s attributes state it is “voluntary”[4].  \n- The accompanying Playbook is also noted as voluntary, reinforcing that organizations may choose to use it or not[6].",
+   "top_score": 0.902,
+   "ms": {
+    "rewrite": 0,
+    "search": 857,
+    "answer": 2557
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is the risk of relying on training data that is out of date or out of context?",
+   "found": true,
+   "answer": "Relying on training data that is out of date or out of context can cause the AI system to perform poorly or unpredictably, leading to negative impacts such as harmful bias, reduced trustworthiness, and overall degraded system performance. [1][2]",
+   "top_score": 0.928,
+   "ms": {
+    "rewrite": 0,
+    "search": 807,
+    "answer": 2315
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What does GOVERN 1.7 say about retiring AI systems?",
+   "found": true,
+   "answer": "GOVERN 1.7 requires that organizations have processes and procedures in place for safely decommissioning and phasing out AI systems so that risks do not increase and trustworthiness is not reduced. For generative AI, this includes protocols for deactivation, data‑retention and security, handling dependencies, and addressing users’ emotional entanglement with the system. [1][2]",
+   "top_score": 0.967,
+   "ms": {
+    "rewrite": 0,
+    "search": 927,
+    "answer": 4419
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "Who are AI Actors in the affected individuals and communities group?",
+   "found": true,
+   "answer": "- Trade associations, standards‑developing organizations, researchers, advocacy groups, environmental groups, and civil‑society organizations [1][3]  \n- End users and members of impacted communities (e.g., socio‑cultural analysts, diversity, equity, inclusion experts) [4]",
+   "top_score": 0.985,
+   "ms": {
+    "rewrite": 0,
+    "search": 739,
+    "answer": 8050
+   },
+   "missing_facts": [
+    "/directly or indirectly|affected/"
+   ],
+   "cites_evidence": true,
+   "pass": false
+  },
+  {
+   "kind": "answerable",
+   "question": "Why can watermarking involve a trade-off?",
+   "found": true,
+   "answer": "Watermarking can involve a trade‑off because prioritizing a watermark’s robustness (its durability against removal or alteration) can increase the computational resources required to embed and detect it, thereby reducing efficiency or increasing complexity. This balance between robustness and computational cost is noted in the profile. [1][3]",
+   "top_score": 0.084,
+   "ms": {
+    "rewrite": 0,
+    "search": 893,
+    "answer": 1556
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is algorithmic monoculture?",
+   "found": true,
+   "answer": "Algorithmic monoculture refers to the repeated use of the same AI model or algorithm in consequential decision‑making settings (e.g., employment, lending). This practice can make many actors vulnerable to correlated failures or unexpected shocks because they all rely on the same underlying system, increasing the risk of widespread impact from a single point of failure. [1][2]",
+   "top_score": 0.992,
+   "ms": {
+    "rewrite": 0,
+    "search": 638,
+    "answer": 2031
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is prompt injection?",
+   "found": true,
+   "answer": "Prompt injection is an attack that manipulates the input given to a generative AI system so that it behaves in unintended ways.  Attackers can inject malicious prompts directly into the system (direct prompt injection) or indirectly by inserting prompts into data that the AI will later retrieve, thereby influencing the AI’s output or causing it to reveal sensitive information or execute harmful code [1][2].",
+   "top_score": 0.589,
+   "ms": {
+    "rewrite": 0,
+    "search": 731,
+    "answer": 1788
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "Why should organizations document how long they keep GAI test records?",
+   "found": true,
+   "answer": "Organizations should document how long they keep GAI test records to establish a document‑retention policy that preserves the history needed for test, evaluation, validation, and verification (TEVV) activities and for digital content transparency methods. This retention supports ongoing monitoring, periodic review, and incident response processes. [1]",
+   "top_score": 0.068,
+   "ms": {
+    "rewrite": 0,
+    "search": 986,
+    "answer": 3062
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "Which cloud provider hosts NIST's AI tools?",
+   "found": false,
+   "answer": "",
+   "top_score": 0.595,
+   "ms": {
+    "rewrite": 0,
+    "search": 610,
+    "answer": 1646
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "What does ISO 42001 certification require?",
+   "found": false,
+   "answer": "",
+   "top_score": 0.012,
+   "ms": {
+    "rewrite": 0,
+    "search": 909,
+    "answer": 1122
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "How do I fine-tune Llama on my own data?",
+   "found": false,
+   "answer": "",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 906,
+    "answer": 0
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "What salary does an AI risk manager earn?",
+   "found": false,
+   "answer": "",
+   "top_score": 0.029,
+   "ms": {
+    "rewrite": 0,
+    "search": 810,
+    "answer": 837
+   },
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  // Local-only helper (npm run index): embeds the chunks into Vectorize. Never deployed.
+  "name": "shiori-index",
+  "main": "scripts/indexer.ts",
+  "compatibility_date": "2026-11-23",
+  "ai": { "binding": "AI", "remote": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "shiori", "database_id": "4e5235c8-7c15-425d-8b2c-7f5c2033e8be", "remote": true }],
+  "vectorize": [{ "binding": "VECTORS", "index_name": "shiori", "remote": true }]
+}
