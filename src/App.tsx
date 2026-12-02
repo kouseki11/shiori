@@ -6,7 +6,7 @@ import { ask, type Source, type Turn } from "./ask";
 const SUGGESTIONS = [
   "What are the four functions of the AI RMF Core?",
   "Why are made-up answers especially dangerous in healthcare?",
-  "What types of AI red-teaming are described?",
+  "How much carbon can training one large transformer model emit?",
   "What are the maximum fines under the EU AI Act?",
 ];
 const REPO = "https://github.com/kouseki11/shiori";
@@ -131,7 +131,7 @@ function DocLink({ href, children }: { href: string; children: React.ReactNode }
 
 function Answer({ turn, n }: { turn: Turn; n: number }) {
   const [open, setOpen] = useState<number | null>(null);
-  const cited = turn.cited.map((c) => ({ c, s: turn.sources[c - 1] }));
+  const cited = turn.passagesOnly ? turn.sources.map((s, i) => ({ c: i + 1, s })) : turn.cited.map((c) => ({ c, s: turn.sources[c - 1] }));
 
   function show(c: number) {
     setOpen(c);
@@ -145,13 +145,24 @@ function Answer({ turn, n }: { turn: Turn; n: number }) {
         {turn.status === "searching" && <p className="text-muted">Searching the documents…</p>}
         {turn.status === "writing" && !turn.text && <p className="text-muted">Reading {turn.sources.length} passages…</p>}
         {turn.status === "error" && <p className="text-err">{turn.error}</p>}
-        {turn.status === "done" && !turn.found && <p>I could not find an answer to that in the two documents.</p>}
+        {turn.saved && (
+          <p className="mb-3 border-l-4 border-line pl-3 text-base text-muted">
+            Today's free AI allowance is used up until 00:00 UTC, so this is the answer saved from a test run on {turn.saved}.{turn.sources.length > 0 && " Its source passages were matched to it afterwards."}
+          </p>
+        )}
+        {turn.passagesOnly && (
+          <p>
+            Today's free AI allowance is used up until 00:00 UTC, so I cannot write an answer.{" "}
+            {turn.sources.length ? "These passages match the words in your question best. They may not answer it." : "No passage matches the words in your question."}
+          </p>
+        )}
+        {turn.status === "done" && !turn.found && !turn.passagesOnly && <p>I could not find an answer to that in the two documents.</p>}
         {turn.text && turn.status !== "error" && <Text text={turn.text} max={turn.status === "done" ? turn.sources.length : 0} onCite={show} />}
       </div>
 
       {turn.status === "done" && cited.length > 0 && (
         <section className="mt-5">
-          <h3 className="text-base font-medium text-muted">Sources</h3>
+          <h3 className="text-base font-medium text-muted">{turn.passagesOnly ? "Matching passages" : "Sources"}</h3>
           <ul className="mt-1.5 divide-y divide-line rounded-lg border border-line bg-surface">
             {cited.map(({ c, s }) => (
               <li key={c} id={`s-${n}-${c}`}>
@@ -172,7 +183,7 @@ function Answer({ turn, n }: { turn: Turn; n: number }) {
           </ul>
         </section>
       )}
-      {turn.status === "done" && <Trace turn={turn} />}
+      {turn.status === "done" && !turn.passagesOnly && !turn.saved && <Trace turn={turn} />}
     </article>
   );
 }

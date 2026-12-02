@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-02",
+ "answers": {
+  "What are the four functions of the AI RMF Core?": {
+   "text": "The AI RMF Core is organized around four functions: GOVERN, MAP, MEASURE, and MANAGE. [1][2]",
+   "found": true,
+   "cited": [
+    1,
+    2
+   ],
+   "sources": [
+    {
+     "id": "rmf-049",
+     "doc": "AI Risk Management Framework (AI RMF 1.0)",
+     "doc_short": "NIST AI 100-1",
+     "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=25",
+     "section": "5 AI RMF Core",
+     "page_start": 25,
+     "page_end": 25,
+     "text": "The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. As illustrated in Figure 5, the Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE. Each of these high-level functions is broken down into categories and subcategories. Categories and subcategories are subdivided into specific actions and outcomes. Actions do not constitute a checklist, nor are they necessarily an ordered set of steps. Fig. 5. Functions organize AI risk management activities at their highest level to govern, map, measure, and manage AI risks. Governance is designed to be a cross-cutting function to inform and be infused throughout the other three functions. Risk management should be continuous, timely, and performed throughout the AI system lifecycle dimensions. AI RMF Core functions should be carried out in a way that reflects diverse and multidisciplinary perspectives, potentially including the views of AI actors outside the organization. Having a diverse team contributes to more open sharing of ideas and assumptions about purposes and functions of the technology being designed, developed, deployed, or evaluated – which can create opportunities to surface problems and identify existing and emergent risks.",
+     "vector_rank": null,
+     "keyword_rank": null,
+     "score": 0
+    },
+    {
+     "id": "rmf-006",
+     "doc": "AI Risk Management Framework (AI RMF 1.0)",
+     "doc_short": "NIST AI 100-1",
+     "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=7",
+     "section": "",
+     "page_start": 7,
+     "page_end": 8,
+     "text": "The Framework and supporting resources will be updated, expanded, and improved based on evolving technology, the standards landscape around the world, and AI community experience and feedback. NIST will continue to align the AI RMF and related guidance with applicable international standards, guidelines, and practices. As the AI RMF is put into use, additional lessons will be learned to inform future updates and additional resources. The Framework is divided into two parts. Part 1 discusses how organizations can frame the risks related to AI and describes the intended audience. Next, AI risks and trustworthiness are analyzed, outlining the characteristics of trustworthy AI systems, which include valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy enhanced, and fair with their harmful biases managed. Part 2 comprises the “Core” of the Framework. It describes four specific functions to help organizations address the risks of AI systems in practice. These functions – GOVERN, MAP, MEASURE, and MANAGE – are broken down further into categories and subcategories.",
+     "vector_rank": null,
+     "keyword_rank": null,
+     "score": 0
+    }
+   ]
+  },
+  "Why are made-up answers especially dangerous in healthcare?": {
+   "text": "Made‑up answers can lead doctors to misdiagnose patients or prescribe wrong treatments, because the false information is often presented confidently and may include fabricated logic or citations that make it seem trustworthy. This is especially dangerous in healthcare, where decisions are consequential and errors can directly harm patients. [1]",
+   "found": true,
+   "cited": [
+    1
+   ],
+   "sources": [
+    {
+     "id": "genai-018",
+     "doc": "Generative AI Profile",
+     "doc_short": "NIST AI 600-1",
+     "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10",
+     "section": "2.2 Confabulation",
+     "page_start": 10,
+     "page_end": 10,
+     "text": "Risks from confabulations may arise when users believe false content – often due to the confident nature of the response – leading users to act upon or promote the false information. This poses a challenge for many real-world applications, such as in healthcare, where a confabulated summary of patient information reports could cause doctors to make incorrect diagnoses and/or recommend the wrong treatments. Risks of confabulated content may be especially important to monitor when integrating GAI into applications involving consequential decision making. GAI outputs may also include confabulated logic or citations that purport to justify or explain the system’s answer, which may further mislead humans into inappropriately trusting the system’s output. For instance, LLMs sometimes provide logical steps for how they arrived at an answer even when the answer itself is incorrect. Similarly, an LLM could falsely assert that it is human or has human traits, potentially deceiving humans into believing they are speaking with another human. The extent to which humans can be deceived by LLMs, the mechanisms by which this may occur, and the potential risks from adversarial prompting of such behavior are emerging areas of study.",
+     "vector_rank": null,
+     "keyword_rank": null,
+     "score": 0
+    }
+   ]
+  },
+  "How much carbon can training one large transformer model emit?": {
+   "text": "Training a single transformer LLM can emit as much carbon as 300 round‑trip flights between San Francisco and New York. [1]",
+   "found": true,
+   "cited": [
+    1
+   ],
+   "sources": [
+    {
+     "id": "genai-024",
+     "doc": "Generative AI Profile",
+     "doc_short": "NIST AI 600-1",
+     "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=12",
+     "section": "2.5 Environmental Impacts",
+     "page_start": 12,
+     "page_end": 12,
+     "text": "Training, maintaining, and operating (running inference on) GAI systems are resource-intensive activities, with potentially large energy and environmental footprints. Energy and carbon emissions vary based on what is being done with the GAI model (i.e., pre-training, fine-tuning, inference), the modality of the content, hardware used, and type of task or application. Current estimates suggest that training a single transformer LLM can emit as much carbon as 300 roundtrip flights between San Francisco and New York. In a study comparing energy consumption and carbon emissions for LLM inference, generative tasks (e.g., text summarization) were found to be more energyand carbon-intensive than discriminative or non-generative tasks (e.g., text classification). Methods for creating smaller versions of trained models, such as model distillation or compression, could reduce environmental impacts at inference time, but training and tuning such models may still contribute to their environmental impacts. Currently there is no agreed upon method to estimate environmental impacts from GAI. Trustworthy AI Characteristics: Accountable and Transparent, Safe",
+     "vector_rank": null,
+     "keyword_rank": null,
+     "score": 0
+    }
+   ]
+  },
+  "What are the maximum fines under the EU AI Act?": {
+   "text": "",
+   "found": false,
+   "cited": [],
+   "sources": []
+  }
+ }
+}

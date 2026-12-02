@@ -1,3 +1,5 @@
+import savedFile from "./saved.json";
+
 export type Source = {
   id: string;
   doc: string;
@@ -23,7 +25,14 @@ export type Turn = {
   model?: string | null;
   ms?: { rewrite: number; search: number; answer: number };
   error?: string;
+  /** No AI allowance left: the sources are the best keyword matches and there is no written answer. */
+  passagesOnly?: boolean;
+  /** Date of the test run this saved answer comes from. */
+  saved?: string;
 };
+
+type Saved = { date: string; answers: Record<string, Pick<Turn, "text" | "found" | "cited" | "sources">> };
+const saved = savedFile as unknown as Saved;
 
 /** POST the question and report the turn as it fills in. */
 export async function ask(question: string, previous: Turn[], onChange: (t: Turn) => void): Promise<void> {
@@ -55,7 +64,11 @@ export async function ask(question: string, previous: Turn[], onChange: (t: Turn
         if (event === "sources") update({ status: "writing", sources: data.sources, query: data.query });
         else if (event === "delta") update({ text: turn.text + data });
         else if (event === "done") update({ ...data, status: "done" });
-        else if (event === "error") update({ status: "error", error: data });
+        else if (event === "passages") {
+          const old = previous.length ? undefined : saved.answers[question];
+          if (old) update({ ...old, status: "done", saved: saved.date });
+          else update({ status: "done", found: false, text: "", cited: [], sources: data.sources, passagesOnly: true });
+        } else if (event === "error") update({ status: "error", error: data });
       }
       if (done) break;
     }

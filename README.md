@@ -13,6 +13,7 @@ The documents are the [AI Risk Management Framework](https://nvlpubs.nist.gov/ni
 3. **Refuse early.** If the best passage is clearly off topic, no language model is called.
 4. **Answer.** `gpt-oss-20b` on Workers AI gets six numbered passages and may only use those. The answer is streamed.
 5. **Check citations.** Numbers that do not match a passage are removed. An answer with no citation is requested once more.
+6. **Keep working without AI.** When the free daily allowance is used up, the example questions show answers saved from a test run, clearly labelled. Other questions show the best keyword matches without a written answer.
 
 ## Test results
 

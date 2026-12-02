@@ -33,7 +33,10 @@ function parseBody(b: unknown): { question: string; history: Turn[]; model?: str
 const PER_MINUTE = 8; // per visitor
 const PER_DAY = 30; // per visitor
 
-/** Counts this question and returns a message if a limit is reached. IPs are only kept as a daily hash. */
+/**
+ * Counts this question. Returns a message if this visitor must stop, "shared" if only the shared AI
+ * allowance is used up (keyword search still works), or null. IPs are only kept as a daily hash.
+ */
 async function limitReached(env: Env, ip: string): Promise<string | null> {
   const now = new Date().toISOString();
   const day = now.slice(0, 10);
@@ -50,15 +53,17 @@ async function limitReached(env: Env, ip: string): Promise<string | null> {
   if (minute.results[0].questions > PER_MINUTE) return "Too many questions in a minute. Please wait a moment.";
   if (mine.results[0].questions > PER_DAY) return "You have reached today's limit for this free demo. It resets at 00:00 UTC.";
   const all = await count("all").first<{ questions: number }>(); // blocked questions do not use up the shared allowance
-  return (all?.questions ?? 0) > Number(env.DAILY_QUESTIONS) ? "This free demo has reached its daily limit. It resets at 00:00 UTC." : null;
+  return (all?.questions ?? 0) > Number(env.DAILY_QUESTIONS) ? "shared" : null;
 }
 
 async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body = parseBody(await req.json().catch(() => null));
   if (typeof body === "string") return error(400, body);
+  let aiLeft = true;
   if (!env.EVAL) {
     const stop = await limitReached(env, req.headers.get("cf-connecting-ip") ?? "unknown");
-    if (stop) return error(429, stop);
+    if (stop === "shared") aiLeft = false;
+    else if (stop) return error(429, stop);
   }
   const model = (env.EVAL && body.model) || MODEL;
 
@@ -67,7 +72,19 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
   const enc = new TextEncoder();
   const send = (event: string, data: unknown) => writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
 
+  /** Without AI: the passages that match the words best, and no written answer. */
+  const passagesOnly = async () => {
+    const before = body.history.filter((t) => t.role === "user").at(-1)?.content ?? "";
+    const [hits, docRows] = await Promise.all([
+      retrieve(env, `${body.question} ${before}`, 5, "keyword"),
+      env.DB.prepare("SELECT * FROM docs").all<Doc>(),
+    ]);
+    const docs = Object.fromEntries(docRows.results.map((d) => [d.id, d]));
+    await send("passages", { sources: hits.map((h) => source(h, docs[h.doc])) });
+  };
+
   const run = async () => {
+    if (!aiLeft) return passagesOnly();
     const t0 = Date.now();
     const query = body.history.length ? await standalone(env.AI, model, body.history, body.question) : body.question;
     const t1 = Date.now();
@@ -122,8 +139,12 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
     run()
       .catch((e) => {
         console.error(e);
-        const quota = /4006|neurons|allocation/i.test(String(e));
-        return send("error", quota ? "This free demo has used up its AI allowance for today. It resets at 00:00 UTC." : "Something went wrong. Please try again.");
+        if (/4006|neurons|allocation/i.test(String(e))) return passagesOnly();
+        throw e;
+      })
+      .catch((e) => {
+        console.error(e);
+        return send("error", "Something went wrong. Please try again.");
       })
       .finally(() => writer.close().catch(() => {})),
   );
