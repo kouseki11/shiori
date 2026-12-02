@@ -13,7 +13,7 @@ The documents are the [AI Risk Management Framework](https://nvlpubs.nist.gov/ni
 3. **Refuse early.** If the best passage is clearly off topic, no language model is called.
 4. **Answer.** `gpt-oss-20b` on Workers AI gets six numbered passages and may only use those. The answer is streamed.
 5. **Check citations.** Numbers that do not match a passage are removed. An answer with no citation is requested once more.
-6. **Keep working without AI.** When the free daily allowance is used up, the example questions show answers saved from a test run, clearly labelled. Other questions show the best keyword matches without a written answer.
+6. **Keep working without Cloudflare AI.** When the free daily allowance is used up, Claude Sonnet 5.5 on the owner's own server answers from 20 keyword results. Embeddings and reranking also need the allowance, so there is no vector search in this mode. If that server is off too, the example questions show answers saved from a test run, and other questions show the best keyword matches. Each case is labelled.
 
 ## Test results
 
@@ -33,6 +33,16 @@ Search on the 30 tuning questions, counting how often a page with the evidence w
 | Vector only | 29 | 25 |
 | Both, merged | 29 | 26 |
 | Both, merged and reranked | 30 | 28 |
+
+The backup (keyword search and Claude Sonnet 5.5) on the same questions:
+
+| | Questions used while tuning | Second set, first run |
+|---|---|---|
+| Correct and cited | 29 of 30 | 8 of 8 |
+| Follow-up questions | 5 of 5 | not tested |
+| Refused when not in the documents | 8 of 10 | 4 of 4 |
+
+In both missed refusals, the answer said that the documents give no such number, but it added related facts instead of refusing.
 
 Full outputs are in `eval/`.
 
@@ -73,6 +83,8 @@ npm run dev
 Change or remove `routes` in `wrangler.jsonc` before running `npm run deploy`.
 
 To run the tests, start `npx wrangler dev --port 8798 --var EVAL:1`, then `npm run eval`. Use `SET=heldout npm run eval` for the second set. The `EVAL` variable turns off the usage limits, so never set it on a deployed Worker.
+
+The backup model is optional. It needs `BACKUP_URL` in `wrangler.jsonc` and a secret (`npx wrangler secret put BACKUP_TOKEN`). The other end is the token-protected relay in the [Kirinuki server](https://github.com/kouseki11/kirinuki/blob/main/server/relay.py). Run its tests with `BACKUP=1 SKIP_RETRIEVAL=1 npm run eval`.
 
 ## Code
 

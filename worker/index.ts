@@ -1,9 +1,12 @@
-import { buildMessages, cleanCitations, complete, NOT_FOUND, standalone, streamText, type Turn } from "./answer";
+import { buildMessages, cleanCitations, complete, localModel, noAllowance, NOT_FOUND, standalone, streamText, workersAi, type Llm, type Turn } from "./answer";
 import { retrieve, type Hit, type Mode, type RetrieveEnv } from "./retrieve";
 
 type Env = RetrieveEnv & {
   ASSETS: Fetcher;
   DAILY_QUESTIONS: string;
+  /** Backup model for when the Cloudflare AI allowance is used up. Both are needed. */
+  BACKUP_URL?: string;
+  BACKUP_TOKEN?: string;
   /** Set only by the local eval run: skips limits and allows choosing the model or search mode. */
   EVAL?: string;
 };
@@ -12,6 +15,7 @@ const MODEL = "@cf/openai/gpt-oss-20b";
 const TOP_K = 6;
 const MIN_SCORE = 0.001; // best reranker score below this = clearly off topic, so skip the LLM call. The model decides the rest.
 const MAX_QUESTION = 400;
+const BACKUP_PASSAGES = 20; // keyword search ranks less precisely than the full search, so the backup model reads more passages
 
 type Doc = { id: string; title: string; short: string; url: string };
 
@@ -19,15 +23,15 @@ function error(status: number, message: string) {
   return Response.json({ error: message }, { status });
 }
 
-function parseBody(b: unknown): { question: string; history: Turn[]; model?: string; mode?: Mode } | string {
-  const { question, history, model, mode } = (b ?? {}) as Record<string, unknown>;
+function parseBody(b: unknown): { question: string; history: Turn[]; model?: string; mode?: Mode; backup?: boolean } | string {
+  const { question, history, model, mode, backup } = (b ?? {}) as Record<string, unknown>;
   if (typeof question !== "string" || !question.trim()) return "Please type a question.";
   if (question.length > MAX_QUESTION) return `Please keep the question under ${MAX_QUESTION} characters.`;
   const turns = (Array.isArray(history) ? history : [])
     .filter((t): t is Turn => (t?.role === "user" || t?.role === "assistant") && typeof t.content === "string")
     .slice(-4)
     .map((t) => ({ role: t.role, content: t.content.slice(0, 1200) }));
-  return { question: question.trim(), history: turns, model: model as string, mode: mode as Mode };
+  return { question: question.trim(), history: turns, model: model as string, mode: mode as Mode, backup: backup === true };
 }
 
 const PER_MINUTE = 8; // per visitor
@@ -83,13 +87,13 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
     await send("passages", { sources: hits.map((h) => source(h, docs[h.doc])) });
   };
 
-  const run = async () => {
-    if (!aiLeft) return passagesOnly();
+  /** One full answer. With the backup model, search uses keywords only, because embeddings also need Cloudflare AI. */
+  const answer = async (llm: Llm, backup: boolean) => {
     const t0 = Date.now();
-    const query = body.history.length ? await standalone(env.AI, model, body.history, body.question) : body.question;
+    const query = body.history.length ? await standalone(llm, body.history, body.question) : body.question;
     const t1 = Date.now();
     const [hits, docRows] = await Promise.all([
-      retrieve(env, query, TOP_K),
+      backup ? retrieve(env, query, BACKUP_PASSAGES, "keyword") : retrieve(env, query, TOP_K),
       env.DB.prepare("SELECT * FROM docs").all<Doc>(),
     ]);
     const docs = Object.fromEntries(docRows.results.map((d) => [d.id, d]));
@@ -97,12 +101,12 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
     await send("sources", { query, sources: hits.map((h) => source(h, docs[h.doc])) });
 
     let text = "";
-    let found = hits.length > 0 && hits[0].score >= MIN_SCORE;
+    let found = hits.length > 0 && (backup || hits[0].score >= MIN_SCORE);
     const calledModel = found;
     const messages = buildMessages(query, hits, Object.fromEntries(docRows.results.map((d) => [d.id, d.title])));
     if (found) {
       let sent = 0;
-      for await (const piece of streamText(env.AI, model, messages)) {
+      for await (const piece of streamText(llm, messages)) {
         text += piece;
         // hold the start back until it cannot be the "not found" marker
         const start = text.trimStart();
@@ -111,14 +115,14 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
           sent = text.length;
         }
       }
-      if (!text.trim()) text = await complete(env.AI, model, messages); // rare: the stream ends without text
+      if (!text.trim()) text = await complete(llm, messages); // rare: the stream ends without text
       if (!text.trim()) throw new Error("empty model answer");
       if (text.includes(NOT_FOUND)) found = false;
     }
     let clean = cleanCitations(found ? text : "", hits.length);
     if (found && !clean.cited.length) {
       // an answer without sources is not acceptable here: ask once more, then show whatever is better
-      const again = await complete(env.AI, model, [
+      const again = await complete(llm, [
         ...messages,
         { role: "assistant", content: text },
         { role: "user", content: "That answer has no citations. Give the same answer again and end every sentence or list item with its source number, like [1]." },
@@ -130,18 +134,34 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Respo
       found,
       text: clean.text,
       cited: clean.cited,
-      model: calledModel ? model : null,
+      model: calledModel ? llm.name : null,
+      backup,
       ms: { rewrite: t1 - t0, search: t2 - t1, answer: Date.now() - t2 },
     });
   };
 
+  const withoutCloudflareAi = async () => {
+    if (env.BACKUP_URL && env.BACKUP_TOKEN) {
+      try {
+        return await answer(localModel(env.BACKUP_URL, env.BACKUP_TOKEN), true);
+      } catch (e) {
+        console.error(e); // the machine is off, or its limit is reached
+      }
+    }
+    return passagesOnly();
+  };
+  const run = async () => {
+    if (!aiLeft || (env.EVAL && body.backup)) return withoutCloudflareAi();
+    try {
+      await answer(workersAi(env.AI, model), false);
+    } catch (e) {
+      if (!noAllowance(e)) throw e;
+      await withoutCloudflareAi();
+    }
+  };
+
   ctx.waitUntil(
     run()
-      .catch((e) => {
-        console.error(e);
-        if (/4006|neurons|allocation/i.test(String(e))) return passagesOnly();
-        throw e;
-      })
       .catch((e) => {
         console.error(e);
         return send("error", "Something went wrong. Please try again.");

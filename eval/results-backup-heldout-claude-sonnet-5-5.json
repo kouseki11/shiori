@@ -1,0 +1,194 @@
+{
+ "date": "2026-12-02",
+ "model": "claude-sonnet-5-5",
+ "retrieval": {},
+ "answers": {
+  "answerable": {
+   "pass": 8,
+   "total": 8
+  },
+  "followup": {
+   "pass": 0,
+   "total": 0
+  },
+  "unanswerable": {
+   "pass": 4,
+   "total": 4
+  }
+ },
+ "median_ms": 3115,
+ "rows": [
+  {
+   "kind": "answerable",
+   "question": "Is use of the AI RMF mandatory?",
+   "found": true,
+   "answer": "No. The AI RMF is voluntary. Its stated attributes include being \"risk-based, resource-efficient, pro-innovation, and voluntary\" [3]. The Generative AI Profile likewise describes the AI RMF as intended for voluntary use [6], and the companion Playbook is also voluntary [2]. Organizations can choose which categories and subcategories to apply, and some may apply all of them [2].",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 77,
+    "answer": 2918
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is the risk of relying on training data that is out of date or out of context?",
+   "found": true,
+   "answer": "The sources flag this as a risk but don't spell out its specific consequences.\n\n- AI RMF Appendix B lists it among the ways AI risks differ from traditional software: training datasets may become detached from their original and intended context, or become stale or outdated relative to the deployment context [13].\n- The same list notes that AI systems may need more frequent maintenance and corrective-maintenance triggers because of data, model, or concept drift [13]. It lists this separately and does not say stale data causes drift.\n- TEVV tasks for design, planning, and data can center on validating assumptions about data collection and measurements relative to the intended deployment context [4].\n\nWhat is missing is any explicit description of the harms that outdated or out-of-context training data causes.",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 75,
+    "answer": 6320
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What does GOVERN 1.7 say about retiring AI systems?",
+   "found": true,
+   "answer": "GOVERN 1.7 says that processes and procedures should be in place for decommissioning and phasing out AI systems safely, in a way that does not increase risks or decrease the organization's trustworthiness [1][2].\n\nThe Generative AI Profile adds suggested actions for GAI systems:\n- Put protocols in place so GAI systems can be deactivated when necessary [2].\n- When decommissioning, consider data retention requirements, data security (such as containment protocols and data leakage after decommissioning), dependencies between upstream, downstream, or other data, IoT or AI systems, use of open-source data or models, and users' emotional entanglement with GAI functions [2].\n\nThe relevant AI actor tasks listed are AI Deployment, Operation and Monitoring [2].",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 139,
+    "answer": 2976
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "Who are AI Actors in the affected individuals and communities group?",
+   "found": true,
+   "answer": "Affected individuals/communities are all individuals, groups, communities, or organizations directly or indirectly affected by AI systems or by decisions based on their outputs [1][2]. They do not necessarily interact with the deployed system or application [1].\n\nThe general public is most likely to directly experience the positive and negative impacts of AI. This group can include individuals, communities, and consumers associated with the context in which an AI system is developed or deployed [1].\n\nThe same passage describes \"other AI actors\" who may provide formal or quasi-formal norms or guidance for managing AI risks. These include trade associations, standards developing organizations, advocacy groups, researchers, environmental groups, and civil society organizations [1]. The passage does not say whether these actors belong to the affected group itself.",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 82,
+    "answer": 5062
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "Why can watermarking involve a trade-off?",
+   "found": true,
+   "answer": "Choosing a watermarking model involves trade-offs because early-stage model decisions can have cascading impacts downstream. For example, prioritizing robustness (the durability of a watermark) may inadvertently reduce computational complexity, meaning the resources required to implement watermarking [1][3]. AI actors across the lifecycle may not have full visibility or control over these trade-offs [1].",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 139,
+    "answer": 2245
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is algorithmic monoculture?",
+   "found": true,
+   "answer": "Algorithmic monoculture is the phenomenon in which repeated use of the same model or algorithm in consequential decision-making settings, such as employment and lending, can make systems more susceptible to correlated failures (like unexpected shocks), because multiple actors rely on the same algorithm [1]. The Generative AI Profile treats its expansion, resulting from repeated use of the same model, as an example of a risk at the ecosystem level, beyond a single system or organizational context [3].",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 76,
+    "answer": 2908
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "What is prompt injection?",
+   "found": true,
+   "answer": "Prompt injection involves modifying the input given to a GAI system so that it behaves in unintended ways [1]. There are two forms:\n\n- Direct prompt injection: attackers craft malicious prompts and input them directly to a GAI system, which can have negative downstream consequences for interconnected systems [1].\n- Indirect prompt injection: adversaries remotely (without a direct interface) exploit LLM-integrated applications by injecting prompts into data likely to be retrieved [1]. Researchers have shown this can be used to steal proprietary data or run malicious code remotely on a machine [1].\n\nThe Profile also lists prompt injection as an example of an attack that GAI is vulnerable to, which expands the attack surface [4].",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 80,
+    "answer": 2793
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "answerable",
+   "question": "Why should organizations document how long they keep GAI test records?",
+   "found": true,
+   "answer": "The sources recommend a retention policy but don't explain why it matters. GV-1.5-003 says to maintain a document retention policy that keeps the history of test, evaluation, validation, and verification (TEVV) and of digital content transparency methods for GAI [1]. It sits under the action to plan ongoing monitoring and periodic review of the risk management process [1].\n\nRelated guidance gives context, though it doesn't state a rationale for retention itself:\n- Logging, recording, and analyzing GAI incidents can make information sharing with relevant AI Actors smoother. Change management records, version history, and metadata can help AI Actors respond to and manage incidents [2].\n- TEVV processes can be applied and documented in early stages of the AI lifecycle [7].\n\nThe sources do not say what retention period to use, nor do they explicitly say why the retention period should be documented.",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 84,
+    "answer": 5664
+   },
+   "missing_facts": [],
+   "cites_evidence": true,
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "Which cloud provider hosts NIST's AI tools?",
+   "found": false,
+   "answer": "",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 154,
+    "answer": 2442
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "What does ISO 42001 certification require?",
+   "found": false,
+   "answer": "",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 78,
+    "answer": 2162
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "How do I fine-tune Llama on my own data?",
+   "found": false,
+   "answer": "",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 82,
+    "answer": 2232
+   },
+   "pass": true
+  },
+  {
+   "kind": "unanswerable",
+   "question": "What salary does an AI risk manager earn?",
+   "found": false,
+   "answer": "",
+   "top_score": 0,
+   "ms": {
+    "rewrite": 0,
+    "search": 85,
+    "answer": 2090
+   },
+   "pass": true
+  }
+ ]
+}

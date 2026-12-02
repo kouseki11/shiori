@@ -10,8 +10,9 @@ const followups = HELDOUT ? [] : sets.followups;
 const unanswerable = HELDOUT ? sets.heldoutUnanswerable : sets.unanswerable;
 
 const BASE = process.env.EVAL_URL ?? "http://localhost:8798";
-const model = process.argv[2] ?? "@cf/openai/gpt-oss-20b";
-const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const BACKUP = process.env.BACKUP === "1"; // answer with the backup model and keyword search only
+const model = process.env.BACKUP === "1" ? "claude-sonnet-5-5" : (process.argv[2] ?? "@cf/openai/gpt-oss-20b");
+const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, backup: BACKUP }) });
 const pagesOf = (h, doc) => Array.from({ length: h.page_end - h.page_start + 1 }, (_, i) => `${doc}:${h.page_start + i}`);
 const pct = (n, d) => `${n}/${d}`;
 
@@ -26,6 +27,7 @@ async function ask(item) {
     if (ev === "sources") Object.assign(out, d);
     if (ev === "done") Object.assign(out, d);
     if (ev === "error") out.error = d;
+    if (ev === "passages") out.error = "no model available, only passages were returned"; 
   }
   return out;
 }
@@ -75,4 +77,4 @@ const sum = (k) => { const r = rows.filter((x) => x.kind === k); return { pass: 
 const ms = rows.filter((r) => r.kind !== "unanswerable").map((r) => r.ms.rewrite + r.ms.search + r.ms.answer).sort((a, b) => a - b);
 const summary = { date: new Date().toISOString().slice(0, 10), model, retrieval, answers: { answerable: sum("answerable"), followup: sum("followup"), unanswerable: sum("unanswerable") }, median_ms: ms[Math.floor(ms.length / 2)] };
 console.log(JSON.stringify(summary.answers), "median ms:", summary.median_ms);
-if (!only) writeFileSync(new URL(`./results-${HELDOUT ? "heldout-" : ""}${model.split("/").pop()}.json`, import.meta.url), JSON.stringify({ ...summary, rows }, null, 1) + "\n");
+if (!only) writeFileSync(new URL(`./results-${BACKUP ? "backup-" : ""}${HELDOUT ? "heldout-" : ""}${model.split("/").pop()}.json`, import.meta.url), JSON.stringify({ ...summary, rows }, null, 1) + "\n");

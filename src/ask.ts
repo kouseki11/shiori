@@ -25,6 +25,8 @@ export type Turn = {
   model?: string | null;
   ms?: { rewrite: number; search: number; answer: number };
   error?: string;
+  /** Written by the backup model, with keyword search only. */
+  backup?: boolean;
   /** No AI allowance left: the sources are the best keyword matches and there is no written answer. */
   passagesOnly?: boolean;
   /** Date of the test run this saved answer comes from. */
@@ -61,7 +63,7 @@ export async function ask(question: string, previous: Turn[], onChange: (t: Turn
       for (const b of blocks) {
         const event = b.match(/^event: (.+)$/m)?.[1];
         const data = JSON.parse(b.match(/^data: (.+)$/m)?.[1] ?? "null");
-        if (event === "sources") update({ status: "writing", sources: data.sources, query: data.query });
+        if (event === "sources") update({ status: "writing", text: "", sources: data.sources, query: data.query }); // text restarts if the backup model takes over
         else if (event === "delta") update({ text: turn.text + data });
         else if (event === "done") update({ ...data, status: "done" });
         else if (event === "passages") {

@@ -14,7 +14,7 @@ const DESIGN = [
   ["Answering", "The model sees six numbered passages and may only use those. Citations that point to a passage that does not exist are removed. An answer without any citation is requested again."],
   ["Refusing", "If nothing relevant is found, the model is not called at all. Otherwise the model can still reply that the documents do not cover the question."],
   ["Follow-up questions", "A follow-up such as “why is that risky for doctors?” is first rewritten as a full question, so the search knows what “that” means."],
-  ["Cost control", "There is a limit per visitor and per day, and questions and history have a maximum length. When the free AI allowance for the day is used up, the example questions show saved answers, and other questions show the passages that match by keyword."],
+  ["Cost control", "There is a limit per visitor and per day, and questions and history have a maximum length. When the free AI allowance for the day is used up, Claude on a separate server answers from keyword search. If that server is off, the example questions show saved answers, and other questions show the passages that match by keyword."],
 ];
 
 export default function About({ repo }: { repo: string }) {

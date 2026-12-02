@@ -267,6 +267,7 @@ function Trace({ turn }: { turn: Turn }) {
         {turn.ms && (
           <p className="mt-3 text-muted">
             {turn.ms.rewrite > 0 && `Rewrite ${sec(turn.ms.rewrite)}. `}Search {sec(turn.ms.search)}, {turn.model ? `answer ${sec(turn.ms.answer)} with ${turn.model.split("/").pop()}` : "no model call, because nothing relevant was found"}.
+            {turn.backup && " The free Cloudflare AI allowance is used up until 00:00 UTC, so this answer used the backup model and keyword search only."}
           </p>
         )}
       </div>
