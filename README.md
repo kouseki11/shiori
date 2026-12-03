@@ -15,6 +15,52 @@ The documents are the [AI Risk Management Framework](https://nvlpubs.nist.gov/ni
 5. **Check citations.** Numbers that do not match a passage are removed. An answer with no citation is requested once more.
 6. **Keep working without Cloudflare AI.** When the free daily allowance is used up, Claude Sonnet 5.5 on the owner's own server answers from 20 keyword results. Embeddings and reranking also need the allowance, so there is no vector search in this mode. If that server is off too, the example questions show answers saved from a test run, and other questions show the best keyword matches. Each case is labelled.
 
+### Flow and routes
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Browser
+    participant W as Shiori Worker
+    participant D as D1 and Vectorize
+    participant A as Workers AI
+    participant K as Kirinuki API (laptop)
+    participant C as Claude
+
+    U->>W: POST /api/ask<br/>question and the last two turns
+    W->>D: Count the question, check the limits
+    alt AI allowance left
+        opt Follow-up question
+            W->>A: Rewrite it (gpt-oss-20b)
+        end
+        W->>A: Embed the question (BGE)
+        W->>D: Vector search and keyword search
+        W->>A: Rerank the merged results
+        Note over W: Keep six passages,<br/>refuse here if clearly off topic
+        W->>A: Answer from the passages (gpt-oss-20b)
+        A-->>W: Text, streamed
+    else Allowance used up
+        W->>D: Keyword search only, 20 passages
+        W->>K: POST /api/relay/chat<br/>through a Cloudflare Tunnel
+        K->>C: POST /v1/chat/completions<br/>through 9Router
+        C-->>K: Answer
+        K-->>W: Answer
+    end
+    Note over W: Remove citations that match no passage,<br/>ask once more if none are left
+    W-->>U: Event stream: sources, delta, done
+```
+
+In the backup path, a follow-up question is also rewritten through `/api/relay/chat`, before the search. If the laptop is off too, the Worker sends one `passages` event with the best keyword matches, and the browser shows a saved answer if it has one.
+
+| From → to | Route | Used |
+|---|---|---|
+| Browser → Shiori | `GET /` | To open the page |
+| Browser → Shiori | `POST /api/ask` | For every question |
+| Shiori → Kirinuki API | `POST /api/relay/chat` | Backup only |
+| Kirinuki API → 9Router | `POST /v1/chat/completions` | Backup only |
+
+Limits per visitor are 8 questions a minute and 30 a day. After 80 questions a day from all visitors together, the backup path is used.
+
 ## Test results
 
 The answer keys were written from the source pages. A pass needs the right facts and a citation to a page that contains the evidence.
